@@ -17,6 +17,15 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
+
 public class ApplicationTrackerFrmExcel {
 	
 	private static final String TELEGRAM_TOKEN = System.getenv("TELEGRAM_TOKEN");
@@ -182,6 +191,30 @@ public class ApplicationTrackerFrmExcel {
         	 );
             System.err.println("[-] Script Timeout / Element missing on: " + target.pageLabel +  " using xpath: " + target.targetXpath);
         } finally {
+        	// Capture screenshot when an element lookup fails
+        	try {
+        	    Path screenshotDir = Paths.get("target", "screenshots");
+        	    Files.createDirectories(screenshotDir);
+
+        	    String fileName = "failure-" + System.currentTimeMillis() + ".png";
+
+        	    File screenshotFile =
+        	            ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+
+        	    Path destination = screenshotDir.resolve(fileName);
+
+        	    Files.copy(
+        	            screenshotFile.toPath(),
+        	            destination,
+        	            StandardCopyOption.REPLACE_EXISTING
+        	    );
+
+        	    System.out.println("[DEBUG] Screenshot saved: " + destination);
+
+        	} catch (Exception screenshotError) {
+        	    System.out.println("[DEBUG] Screenshot capture failed: "
+        	            + screenshotError.getMessage());
+        	}
             driver.quit();
         }
         return targetFoundOnPage;
