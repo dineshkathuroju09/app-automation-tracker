@@ -23,6 +23,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y google-chrome-stable
 
+      - name: Check Runner Public IP
+        run: |
+          echo "GitHub Runner Public IP:"
+          curl -s https://api.ipify.org
+          echo ""
+
       - name: Run Data Driven Selenium Framework Execution
         env:
           # Securely passes your encrypted secret keys directly to the Java System
