@@ -29,3 +29,12 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: mvn -B clean compile exec:java -Dexec.mainClass="com.automation.tracker.ApplicationTrackerFrmExcel"
+
+      - name: Upload Selenium Debug Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookmyshow-debug-screenshots
+          path: target/screenshots/
+          if-no-files-found: warn
+          retention-days: 3
